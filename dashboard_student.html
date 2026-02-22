@@ -1,0 +1,120 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h3 class="mb-4">📚 แดชบอร์ดนักเรียน</h3>
+
+<h5 class="mb-3">📌 งานทั้งหมด</h5>
+
+<div class="row">
+{% for a in assignments %}
+  <div class="col-md-4 mb-4">
+    <div class="card shadow-sm border-0 h-100 rounded-4">
+      <div class="card-body d-flex flex-column">
+
+        <h6 class="fw-bold">{{ a.title }}</h6>
+
+        <p class="text-muted small flex-grow-1">
+          {{ a.description }}
+        </p>
+
+        {% if a.link %}
+        <p class="mt-2">
+          🔗 <a href="{{ a.link }}" target="_blank">เปิดลิงก์</a>
+        </p>
+{% endif %}
+
+       {% if a.file %}
+  <p>
+    📎 <a href="{{ url_for('static', filename='uploads/' ~ a.file) }}" target="_blank">
+      ดาวน์โหลดไฟล์
+    </a>
+  </p>
+{% endif %}
+
+{% if a.image %}
+  <div class="mt-2">
+    <img src="{{ url_for('static', filename='uploads/' ~ a.image) }}"
+         class="img-fluid rounded shadow-sm"
+         style="max-height:200px;">
+  </div>
+{% endif %}
+
+        <small class="text-secondary">
+          📅 กำหนดส่ง {{ a.deadline.replace("T"," ") }}
+        </small>
+
+        <small class="mt-1 text-primary">
+          🏆 คะแนนเต็ม {{ a.full_score }}
+        </small>
+
+        <!-- ===== สถานะงาน (เวอร์ชันใช้ is_available ตรงกับ backend) ===== -->
+
+        {% if a.id in submitted_ids %}
+            <span class="badge bg-success mt-2">
+                ส่งแล้ว
+            </span>
+
+        {% elif not a.is_available %}
+
+            {% if a.is_open == 0 %}
+                <span class="badge bg-secondary mt-2">
+                    ปิดรับงาน
+                </span>
+            {% else %}
+                <span class="badge bg-danger mt-2">
+                    หมดเขตแล้ว
+                </span>
+            {% endif %}
+
+        {% else %}
+
+            {% if a.is_expired and a.allow_late == 1 %}
+                <a href="/submit/{{ a.id }}"
+                   class="btn btn-warning btn-sm mt-3">
+                   ส่งงาน (ล่าช้า)
+                </a>
+            {% else %}
+                <a href="/submit/{{ a.id }}"
+                   class="btn btn-primary btn-sm mt-3">
+                   ส่งงาน
+                </a>
+            {% endif %}
+
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+{% endfor %}
+</div>
+
+<hr class="my-4">
+
+<h5 class="mb-3">📊 คะแนนของฉัน</h5>
+
+<table class="table table-hover bg-white shadow-sm rounded-4 overflow-hidden align-middle">
+<tr class="table-light">
+  <th>หัวข้อ</th>
+  <th>คะแนน</th>
+</tr>
+
+{% for s in my_scores %}
+<tr>
+  <td>{{ s.title }}</td>
+  <td>
+    {% if s.score is not none %}
+      <span class="badge bg-success">
+        {{ s.score }}/{{ s.full_score }}
+      </span>
+    {% else %}
+      <span class="badge bg-secondary">
+        ยังไม่ให้คะแนน
+      </span>
+    {% endif %}
+  </td>
+</tr>
+{% endfor %}
+
+</table>
+
+{% endblock %}

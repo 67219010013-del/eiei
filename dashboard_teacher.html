@@ -1,0 +1,234 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h3 class="mb-4">📘 แดชบอร์ดครู</h3>
+
+<div class="card mb-4 shadow border-0 rounded-4">
+  <div class="card-body p-4">
+    <h5 class="mb-3">➕ สร้างงานใหม่</h5>
+
+    <form method="post" enctype="multipart/form-data">
+
+      <input class="form-control mb-3"
+             name="title"
+             placeholder="หัวข้องาน"
+             required>
+
+      <textarea class="form-control mb-3"
+                name="description"
+                placeholder="รายละเอียดงาน"
+                required></textarea>
+
+      <label class="form-label">📅 กำหนดส่ง</label>
+      <input type="datetime-local"
+       class="form-control mb-3"
+       name="deadline"
+       min="{{ now }}"
+       required>
+
+      <label class="form-label">🏆 คะแนนเต็ม</label>
+      <input type="number"
+             class="form-control mb-3"
+             name="full_score"
+             min="1"
+             required>
+
+      <label class="form-label">🔗 ลิงก์ประกอบ</label>
+      <input class="form-control mb-3"
+             name="link"
+             placeholder="https://...">
+
+      <label class="form-label">📎 แนบไฟล์</label>
+      <input type="file"
+             class="form-control mb-3"
+             name="file">
+
+      <label class="form-label">🖼 แนบรูปภาพ</label>
+      <input type="file"
+             class="form-control mb-3"
+             name="image">
+
+      <!-- 🔥 เพิ่มตัวเลือกเปิดรับล่าช้า -->
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input"
+               type="checkbox"
+               name="allow_late"
+               value="1"
+               id="allowLateSwitch">
+        <label class="form-check-label" for="allowLateSwitch">
+          อนุญาตให้ส่งล่าช้า
+        </label>
+      </div>
+
+      <button class="btn btn-primary w-100">
+        โพสต์งาน
+      </button>
+    </form>
+  </div>
+</div>
+
+
+<h5 class="mb-3">📌 งานที่โพสต์แล้ว</h5>
+
+<div class="row">
+{% for a in assignments %}
+  <div class="col-md-4 mb-4">
+    <div class="card shadow-sm border-0 h-100 rounded-4">
+      <div class="card-body d-flex flex-column">
+
+        <h6 class="fw-bold">{{ a.title }}</h6>
+
+        <p class="text-muted small flex-grow-1">
+          {{ a.description }}
+        </p>
+
+        <small class="text-secondary">
+          🕒 สร้างเมื่อ {{ a.created_at.replace("T"," ") }}
+        </small>
+
+        <small class="mt-2">
+          📅 กำหนดส่ง {{ a.deadline.replace("T"," ") }}
+        </small>
+
+        <small class="mt-1 text-primary">
+          🏆 คะแนนเต็ม {{ a.full_score }}
+        </small>
+
+        {% if a.link %}
+          <div class="mt-2">
+            🔗 <a href="{{ a.link }}" target="_blank">เปิดลิงก์</a>
+          </div>
+        {% endif %}
+
+        {% if a.file %}
+          <div class="mt-1">
+            📎 
+            <a href="{{ url_for('static', filename='uploads/' + a.file) }}"
+               target="_blank">
+              ดาวน์โหลดไฟล์
+            </a>
+          </div>
+        {% endif %}
+
+        {% if a.image %}
+          <div class="mt-2">
+            <img src="{{ url_for('static', filename='uploads/' + a.image) }}"
+                 class="img-fluid rounded mt-2">
+          </div>
+        {% endif %}
+
+        {% if a.is_open == 0 %}
+          <span class="badge bg-secondary mt-2">ปิดรับงาน</span>
+        {% elif a.is_expired and a.allow_late == 0 %}
+          <span class="badge bg-danger mt-2">หมดเขตแล้ว</span>
+        {% elif a.allow_late == 1 %}
+          <span class="badge bg-warning text-dark mt-2">เปิดรับล่าช้า</span>
+        {% else %}
+          <span class="badge bg-success mt-2">เปิดรับงาน</span>
+        {% endif %}
+
+        <div class="mt-3 d-flex gap-2 flex-wrap">
+
+          <!-- เปิด/ปิดรับงาน -->
+          <form method="post">
+            <input type="hidden" name="toggle_id" value="{{ a.id }}">
+            {% if a.is_open == 1 %}
+              <button class="btn btn-sm btn-warning">ปิดรับงาน</button>
+            {% else %}
+              <button class="btn btn-sm btn-success">เปิดรับงาน</button>
+            {% endif %}
+          </form>
+
+          <!-- 🔥 เปิด/ปิดรับล่าช้า -->
+          <form method="post">
+            <input type="hidden" name="toggle_late_id" value="{{ a.id }}">
+            {% if a.allow_late == 1 %}
+              <button class="btn btn-sm btn-dark">ปิดรับล่าช้า</button>
+            {% else %}
+              <button class="btn btn-sm btn-outline-dark">เปิดรับล่าช้า</button>
+            {% endif %}
+          </form>
+
+          <!-- ลบ -->
+          <form method="post" onsubmit="return confirm('ยืนยันการลบงานนี้?');">
+            <input type="hidden" name="delete_id" value="{{ a.id }}">
+            <button class="btn btn-sm btn-danger">ลบ</button>
+          </form>
+
+        </div>
+
+        <hr>
+        <strong class="small text-danger">ยังไม่ส่ง:</strong>
+        <ul class="small">
+          {% for name in not_submitted[a.id] %}
+            <li class="text-danger">✖ {{ name }}</li>
+          {% else %}
+            <li class="text-success">ทุกคนส่งครบแล้ว</li>
+          {% endfor %}
+        </ul>
+
+      </div>
+    </div>
+  </div>
+{% endfor %}
+</div>
+
+
+<hr class="my-4">
+
+<h5 class="mb-3">📥 งานที่นักเรียนส่ง</h5>
+
+<table class="table table-hover bg-white shadow-sm rounded-4 overflow-hidden align-middle">
+<tr class="table-light">
+  <th>นักเรียน</th>
+  <th>หัวข้อ</th>
+  <th>คะแนน</th>
+  <th>สถานะ</th>
+  <th>จัดการ</th>
+</tr>
+
+{% for t in tasks %}
+<tr>
+  <td>{{ t.student_name }}</td>
+  <td>{{ t.title }}</td>
+  <td>
+    {% if t.score is not none %}
+      <span class="badge bg-success fs-6">
+        {{ t.score }}/{{ t.full_score }}
+      </span>
+    {% else %}
+      <span class="badge bg-secondary">ยังไม่ให้คะแนน</span>
+    {% endif %}
+  </td>
+  <td>
+    {% if t.is_late == 1 %}
+      <span class="badge bg-warning text-dark">ส่งล่าช้า</span>
+    {% else %}
+      <span class="badge bg-success">ปกติ</span>
+    {% endif %}
+  </td>
+  <td>
+    
+    <form method="post" class="d-flex gap-2">
+      <input type="hidden" name="task_id" value="{{ t.id }}">
+      <input type="number"
+             name="score"
+             value="{{ t.score or '' }}"
+             class="form-control form-control-sm"
+             style="width:90px;"
+             min="0"
+             max="{{ t.full_score }}"
+             required>
+      <button class="btn btn-sm btn-success rounded-pill">
+        บันทึก
+      </button>
+      <a href="/teacher/tasks" class="btn btn-dark mb-3">
+  ดูงานที่นักเรียนส่ง
+</a>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</table>
+
+{% endblock %}

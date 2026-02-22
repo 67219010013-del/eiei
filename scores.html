@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Scores</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="navbar admin">
+    <div>Scores</div>
+    <div>
+        <a class="logout" href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <h2>ตารางคะแนนนักเรียน</h2>
+
+    <table>
+        <tr>
+            <th>ชื่อนักเรียน</th>
+            <th>งาน</th>
+            <th>คะแนน</th>
+            <th>ความคิดเห็นครู</th>
+        </tr>
+        {% for task in tasks %}
+        <tr>
+            <td>{{ task["student_name"] }}</td>
+            <td>{{ task["work"] }}</td>
+            <td>{{ task["score"] if task["score"] else "-" }}</td>
+            <td>{{ task["comment"] if task["comment"] else "-" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+</body>
+</html>

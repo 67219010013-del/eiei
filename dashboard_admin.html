@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h3 class="mb-4">🛠 แดชบอร์ดผู้ดูแลระบบ</h3>
+
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card shadow-sm p-3 text-center">
+      <h6>👥 ผู้ใช้ทั้งหมด</h6>
+      <h4>{{ total_users }}</h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm p-3 text-center">
+      <h6>🎓 นักเรียน</h6>
+      <h4>{{ total_students }}</h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm p-3 text-center">
+      <h6>👨‍🏫 ครู</h6>
+      <h4>{{ total_teachers }}</h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm p-3 text-center">
+      <h6>📚 งานทั้งหมด</h6>
+      <h4>{{ total_assignments }}</h4>
+    </div>
+  </div>
+</div>
+
+<h5 class="mb-3">👤 จัดการผู้ใช้</h5>
+
+<table class="table table-hover bg-white shadow-sm rounded-4 align-middle">
+<tr class="table-light">
+  <th>ชื่อผู้ใช้</th>
+  <th>Role</th>
+  <th>เปลี่ยน Role</th>
+  <th>ลบ</th>
+</tr>
+
+{% for u in users %}
+<tr>
+  <td>{{ u.username }}</td>
+  <td>
+    <span class="badge bg-info text-dark">
+      {{ u.role }}
+    </span>
+  </td>
+
+  <td>
+    <form method="post" class="d-flex gap-2">
+      <input type="hidden" name="change_role" value="{{ u.id }}">
+      <select name="role" class="form-select form-select-sm">
+        <option value="student">student</option>
+        <option value="teacher">teacher</option>
+        <option value="admin">admin</option>
+      </select>
+      <button class="btn btn-sm btn-primary">
+        บันทึก
+      </button>
+    </form>
+  </td>
+
+  <td>
+    <form method="post"
+          onsubmit="return confirm('ยืนยันการลบผู้ใช้?');">
+      <input type="hidden" name="delete_user" value="{{ u.id }}">
+      <button class="btn btn-sm btn-danger">
+        ลบ
+      </button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</table>
+
+{% endblock %}

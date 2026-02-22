@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>แก้ไขผู้ใช้</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin">
+    <div class="container card">
+        <h2>✏️ แก้ไขผู้ใช้</h2>
+        <form method="post">
+            <label>Username</label>
+            <input type="text" name="username" value="{{ user.username }}" required>
+
+            <label>Role</label>
+            <select name="role">
+                <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+                <option value="teacher" {% if user.role == 'teacher' %}selected{% endif %}>Teacher</option>
+                <option value="student" {% if user.role == 'student' %}selected{% endif %}>Student</option>
+            </select>
+
+            <button type="submit" class="btn save">บันทึก</button>
+        </form>
+        <a href="/admin">⬅ กลับหน้า Admin</a>
+    </div>
+</body>
+</html>

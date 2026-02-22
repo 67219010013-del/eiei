@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h4>ให้คะแนน</h4>
+
+<div class="card p-4 shadow bg-white">
+  <p><strong>นักเรียน:</strong> {{ task.student_name }}</p>
+  <p><strong>หัวข้อ:</strong> {{ task.title }}</p>
+  <p>{{ task.work }}</p>
+
+  {% if task.link %}<a href="{{ task.link }}" target="_blank">🔗 เปิดลิงก์</a><br>{% endif %}
+  {% if task.file_path %}<a href="/{{ task.file_path }}" target="_blank">📄 ดาวน์โหลดไฟล์</a><br>{% endif %}
+  {% if task.image_path %}<img src="/{{ task.image_path }}" width="150">{% endif %}
+
+  <hr>
+
+  <form method="post">
+    <input class="form-control mb-3" name="score" placeholder="คะแนน" required>
+    <textarea class="form-control mb-3" name="comment" placeholder="ความคิดเห็น"></textarea>
+    <button class="btn btn-primary">บันทึกคะแนน</button>
+  </form>
+</div>
+
+{% endblock %}

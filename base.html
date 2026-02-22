@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>{{ title or "School System" }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="navbar">
+    <div>Mini Project School System</div>
+    <div>
+      {% if session.get("role") %}
+        <span>{{ session["username"] }} ({{ session["role"] }})</span>
+        <a href="/logout">Logout</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="container role-{{ session.get('role') }}">
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="container mt-4" style="max-width: 700px;">
+
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+
+      <h4 class="mb-3 text-primary">
+        {{ assignment.title }}
+      </h4>
+
+      <p class="mb-1">
+        <strong>กำหนดส่ง:</strong> {{ assignment.deadline }}
+      </p>
+
+      {% if assignment.is_open == 0 %}
+        <div class="alert alert-danger mt-2">
+          งานนี้ถูกปิดรับแล้ว
+        </div>
+      {% endif %}
+
+      {% if assignment.allow_late == 1 %}
+        <div class="alert alert-warning mt-2">
+          อนุญาตส่งช้า (จะถูกบันทึกว่า Late)
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="card p-4 shadow-sm bg-white">
+
+    <div class="mb-3">
+      <label class="form-label">รายละเอียดงาน</label>
+      <textarea class="form-control"
+                name="work"
+                rows="4"
+                placeholder="พิมพ์รายละเอียดงานของคุณที่นี่..."></textarea>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">ลิงก์แนบ (ถ้ามี)</label>
+      <input type="url"
+             class="form-control"
+             name="link"
+             placeholder="https://example.com">
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label">แนบไฟล์</label>
+      <input type="file"
+             class="form-control"
+             name="file">
+      <div class="form-text">
+        รองรับไฟล์เอกสาร / PDF / รูปภาพ
+      </div>
+    </div>
+
+    <button class="btn btn-success w-100">
+      ส่งงาน / แก้ไขงาน
+    </button>
+
+  </form>
+
+</div>
+
+{% endblock %}
